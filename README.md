@@ -1,43 +1,33 @@
-# Astro Starter Kit: Minimal
+# Casa del Borrego
+
+A responsive restaurant website and interactive menu built with Astro and React.
+
+## Run locally
 
 ```sh
-npm create astro@latest -- --template minimal
+npm install
+npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Build and verify
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+```sh
+npm run build
+npx playwright install chromium
+npm test
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+Playwright tests expect the Astro development server at `http://localhost:4321`. Set `BASE_URL` to use another running server.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Orders
 
-Any static assets, like images, can be placed in the `public/` directory.
+Visitors can add products to an order and review quantities and prices. The order action opens WhatsApp only when `PUBLIC_WHATSAPP_NUMBER` is set to a number confirmed by the restaurant. Without it, the site offers a copyable order draft. Copy `.env.example` to `.env` to configure the local environment.
 
-## 🧞 Commands
+## Project notes
 
-All commands are run from the root of the project, from a terminal:
+- `src/pages/` contains the Astro page; `src/components/` contains the interactive menu and cart.
+- `public/images/` contains the optimized images served by the site.
+- `docs/` contains the business brief, design notes, and image source record.
+- Original image masters and research captures stay in the local `source-assets/` archive and are excluded from Git. The image optimization script uses that archive when regenerating images.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Before enabling live orders, confirm menu availability and prices, the order and pickup process, the WhatsApp number, and image permissions with the restaurant.

@@ -1,16 +1,123 @@
 ---
+import FullMenuExperience from '../components/FullMenuExperience';
+import '../styles/global.css';
+
+const mapsUrl = 'https://maps.app.goo.gl/zsZgfs81S8h9q5bZ8';
+const address = 'Av. Paseo de las Maravillas, 20900 Corral de Barrancos, Ags.';
+const whatsappNumber = import.meta.env.PUBLIC_WHATSAPP_NUMBER?.trim() || '';
+const flavorLabels = ['Birria', 'Consomé', 'Tacos', 'Desayuno sin prisa'];
 ---
 
-<html lang="en">
+<!doctype html>
+<html lang="es-MX">
 	<head>
 		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#f7f1e6" />
+		<meta name="description" content="Casa del Borrego en Corral de Barrancos, Aguascalientes. Consulta el menú, los horarios y la ubicación del restaurante." />
+		<link rel="icon" type="image/svg+xml" href="/favicon-circle.svg" />
+		<title>Casa del Borrego · Desayunos en Corral de Barrancos</title>
 	</head>
 	<body>
-		<h1>Astro</h1>
+		<div class="topline">
+			<p>Corral de Barrancos · Aguascalientes</p>
+			<p>Mié—Dom · 9:00—14:00</p>
+		</div>
+
+		<header class="site-header wrap">
+			<a class="brand" href="#inicio" aria-label="Casa del Borrego, inicio">
+				<img src="/brand/borrego-logo.svg" alt="" />
+				<span class="brand-name">Casa del Borrego</span>
+			</a>
+			<nav class="main-nav" aria-label="Navegación principal">
+				<a href="#menu">Menú</a>
+				<a href="#visitanos">Visítanos</a>
+				<a class="nav-cta" href={mapsUrl} target="_blank" rel="noreferrer" aria-label="Cómo llegar"><span class="nav-cta-label">Cómo llegar</span><span class="nav-cta-short" aria-hidden="true">Llegar</span><span aria-hidden="true">↗</span></a>
+			</nav>
+		</header>
+
+		<main id="inicio">
+			<section class="hero" aria-labelledby="hero-title">
+				<img class="hero-background" src="/images/casa-del-borrego-hero-960.webp" srcset="/images/casa-del-borrego-hero-960.webp 960w, /images/casa-del-borrego-hero-1440.webp 1440w" sizes="100vw" width="1440" height="960" alt="" aria-hidden="true" fetchpriority="high" />
+				<div class="hero-copy wrap">
+					<p class="hero-kicker"><span class="eyebrow-dot" aria-hidden="true"></span> Desayunos &middot; Corral de Barrancos</p>
+					<h1 id="hero-title">Birria.<br />Consom&#xE9;.<br /><em>Desayuno.</em></h1>
+					<p class="hero-text">Explora la carta y vis&iacute;tanos en Corral de Barrancos, Aguascalientes.</p>
+					<div class="hero-actions">
+						<a class="button button-cream" href="#menu">Ver el men&uacute; <span aria-hidden="true">&darr;</span></a>
+						<a class="text-link" href={mapsUrl} target="_blank" rel="noreferrer">C&oacute;mo llegar <span aria-hidden="true">&nearr;</span></a>
+					</div>
+					<div class="hero-meta" aria-label="Calificaci&oacute;n de Google: 4.8 de 5, con 98 rese&ntilde;as">
+						<img class="google-rating-logo" src="/brand/google-g.png" width="48" height="48" alt="" aria-hidden="true" />
+						<strong>4.8</strong>
+						<span class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+						<span class="review-count">98 rese&ntilde;as</span>
+					</div>
+				</div>
+			</section>
+
+			<section class="proof-band" aria-label="Sabores mencionados públicamente. Enfoca esta banda para pausar el movimiento." tabindex="0">
+				<div class="proof-marquee">
+					<div class="proof-marquee-track">
+						{Array.from({ length: 4 }, (_, copyIndex) => (
+							<div class="proof-inner" aria-hidden={copyIndex > 0 ? 'true' : undefined}>
+								{flavorLabels.map((flavor) => (
+									<span class="proof-item">
+										<span>{flavor}</span><span class="ram-mark" aria-hidden="true"></span>
+									</span>
+								))}
+							</div>
+						))}
+					</div>
+				</div>
+			</section>
+
+			<section class="menu-section wrap" id="menu" aria-labelledby="menu-title">
+				<div class="section-heading">
+					<div>
+						<p class="eyebrow">De la mesa de la casa</p>
+						<h2 id="menu-title">Algo rico<br /><em>para empezar.</em></h2>
+					</div>
+					<p class="section-intro">Arma tu pedido para recogerlo en el local. No contamos con servicio a domicilio.</p>
+				</div>
+				<FullMenuExperience client:load whatsappNumber={whatsappNumber} />
+			</section>
+
+			<section class="visit-section" id="visitanos" aria-labelledby="visit-title">
+				<div class="wrap visit-grid">
+					<div class="visit-copy">
+						<p class="eyebrow eyebrow-light">Nos vemos por la mañana</p>
+						<h2 id="visit-title">La mesa<br /><em>te espera.</em></h2>
+						<p>Estamos en Corral de Barrancos, sobre Av. Paseo de las Maravillas. Guarda la dirección y ven a desayunar.</p>
+						<a class="button button-light" href={mapsUrl} target="_blank" rel="noreferrer">Abrir en Google Maps <span aria-hidden="true">↗</span></a>
+					</div>
+					<div class="visit-details">
+						<div class="detail-block">
+							<span class="detail-label">Horario publicado</span>
+							<div class="hours-row"><span>Miércoles — Domingo</span><strong>9:00 — 14:00</strong></div>
+							<div class="hours-row"><span>Lunes — Martes</span><strong>Cerrado</strong></div>
+							<p class="hours-footnote">Consulta el perfil de Google antes de tu visita por si hay cambios.</p>
+						</div>
+						<div class="detail-block address-block">
+							<span class="detail-label">Encuéntranos</span>
+							<address>{address}</address>
+							<a href={mapsUrl} target="_blank" rel="noreferrer">Ver ruta <span aria-hidden="true">↗</span></a>
+						</div>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<footer class="site-footer wrap">
+			<a class="brand footer-brand" href="#inicio" aria-label="Casa del Borrego, inicio">
+				<img src="/brand/borrego-logo.svg" alt="" />
+				<span class="brand-name">Casa del Borrego</span>
+			</a>
+			<div class="footer-meta">
+				<p>Corral de Barrancos · Aguascalientes</p>
+				<a href={mapsUrl} target="_blank" rel="noreferrer">Perfil público en Google Maps ↗</a>
+			</div>
+			<a class="back-top" href="#inicio">Volver arriba ↑</a>
+		</footer>
 	</body>
 </html>
