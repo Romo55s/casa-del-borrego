@@ -83,6 +83,14 @@ test('mobile hero reserves six rem for the Desayuno descender', async ({ browser
 	await context.close();
 });
 
+test('desktop hero reserves seven rem for the Desayuno descender', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto(siteUrl);
+	const desayuno = page.locator('#hero-title .hero-title-cut__line:nth-child(4)');
+	const minHeight = await desayuno.evaluate((line) => Number.parseFloat(getComputedStyle(line).minHeight));
+	expect(minHeight).toBeGreaterThanOrEqual(112);
+});
+
 test('the mobile Google rating links to the restaurant reviews listing', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto(siteUrl);
