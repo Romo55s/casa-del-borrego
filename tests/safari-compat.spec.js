@@ -46,7 +46,7 @@ test('mobile directions links render vector icons instead of font arrows', async
 	await page.goto(siteUrl);
 
 	const mapsLinks = page.locator('a[href="https://maps.app.goo.gl/zsZgfs81S8h9q5bZ8"]');
-	await expect(mapsLinks).toHaveCount(5);
+	await expect(mapsLinks).toHaveCount(6);
 	const icons = await mapsLinks.locator('.direction-icon').evaluateAll((nodes) => nodes.map((icon) => ({
 		width: icon.getBoundingClientRect().width,
 		height: icon.getBoundingClientRect().height,
@@ -63,4 +63,25 @@ test('mobile directions links render vector icons instead of font arrows', async
 		expect(icon.ariaHidden).toBe('true');
 	}
 	await context.close();
+});
+
+test('mobile hero line-height leaves room for the italic y descender', async ({ browser }) => {
+	const context = await browser.newContext({ ...devices['iPhone 13'] });
+	const page = await context.newPage();
+	await page.goto(siteUrl);
+
+	const metrics = await page.locator('#hero-title').evaluate((title) => {
+		const style = getComputedStyle(title);
+		return { fontSize: Number.parseFloat(style.fontSize), lineHeight: Number.parseFloat(style.lineHeight) };
+	});
+	expect(metrics.lineHeight / metrics.fontSize).toBeGreaterThanOrEqual(0.98);
+	await context.close();
+});
+
+test('the mobile Google rating links to the restaurant reviews listing', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto(siteUrl);
+	const ratingLink = page.getByRole('link', { name: /Google.*4\.8.*98.*reseñas/i });
+	await expect(ratingLink).toHaveAttribute('href', 'https://maps.app.goo.gl/zsZgfs81S8h9q5bZ8');
+	await expect(ratingLink).toHaveAttribute('target', '_blank');
 });

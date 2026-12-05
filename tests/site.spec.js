@@ -123,6 +123,18 @@ test('order review prints a receipt before opening the WhatsApp draft', async ({
 	expect(draft.message).toContain('Total: $39.00');
 });
 
+test('receipt review can close from its X button without discarding the order', async ({ page }) => {
+	await openSite(page);
+	await page.getByRole('button', { name: 'Agregar Taco Chico al pedido' }).click();
+	await page.getByRole('button', { name: 'Revisar pedido' }).click();
+
+	const dialog = page.getByRole('dialog', { name: 'Revisa tu pedido' });
+	await expect(dialog).toBeVisible();
+	await dialog.getByRole('button', { name: 'Cerrar revisión del pedido' }).click();
+	await expect(dialog).not.toBeVisible();
+	await expect(page.locator('.cart-badge')).toHaveText('1');
+});
+
 test('order receipt can be confirmed when reduced motion is enabled', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await openSite(page);

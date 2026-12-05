@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { ArrowUpRight, Check, Minus, Plus, ShoppingCart, Trash, WhatsappLogo } from '@phosphor-icons/react';
+import { ArrowUpRight, Check, Minus, Plus, ShoppingCart, Trash, WhatsappLogo, X } from '@phosphor-icons/react';
 import ReceiptPrinter, { type ReceiptLine } from './receipt-printer';
 
 type MenuItem = { id: string; name: string; category: string; price: number; image: string };
@@ -236,6 +236,9 @@ export default function FullMenuExperience({ whatsappNumber = '' }: Props) {
 			</div>
 			<dialog className="order-review-dialog" ref={receiptDialogRef} aria-labelledby="order-review-title" aria-describedby="order-review-description">
 				<div className="order-review-content">
+					<button className="order-review-close" type="button" aria-label="Cerrar revisión del pedido" onClick={() => receiptDialogRef.current?.close()}>
+						<X size={19} weight="bold" aria-hidden="true" />
+					</button>
 					<div className="order-review-heading">
 						<p className="eyebrow">Antes de enviar</p>
 						<h2 id="order-review-title">Revisa tu pedido</h2>
