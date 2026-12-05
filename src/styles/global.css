@@ -84,7 +84,7 @@ h1, h2, h3, p { margin-top: 0; }
 .hero-meta strong { color: #fffaf2; font-size: .88rem; }
 .hero-meta .stars { color: #d09a24; letter-spacing: .04em; font-size: .78rem; white-space: nowrap; }
 .review-count { padding-left: .68rem; border-left: 1px solid var(--line); white-space: nowrap; }
-.ram-mark { display: inline-block; flex: 0 0 auto; background: currentColor; -webkit-mask: url('/brand/borrego-logo.svg') center / contain no-repeat; mask: url('/brand/borrego-logo.svg') center / contain no-repeat; }
+.ram-mark { display: inline-block; flex: 0 0 auto; background: currentColor; -webkit-mask-image: url('/brand/borrego-logo.svg'); -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: contain; mask-image: url('/brand/borrego-logo.svg'); mask-repeat: no-repeat; mask-position: center; mask-size: contain; }
 
 .proof-band { position: relative; overflow: hidden; padding: 1.35rem 0; background: var(--clay); color: #fff8ee; }
 .proof-band::before { position: absolute; inset: 0; background-image: linear-gradient(45deg, rgba(255,255,255,.065) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.065) 75%), linear-gradient(45deg, rgba(255,255,255,.065) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.065) 75%); background-position: 0 0, 8px 8px; background-size: 16px 16px; content: ''; opacity: .28; }
@@ -171,7 +171,7 @@ h1, h2, h3, p { margin-top: 0; }
 .order-review-heading > p:last-child { max-width: 27rem; margin: 0 auto; color: var(--muted); font-size: .84rem; line-height: 1.6; }
 .order-review-printer { width: min(100%, 19rem); }
 .order-customer-field { width: min(100%, 23rem); display: grid; gap: .42rem; color: var(--ink); font-size: .76rem; font-weight: 700; text-align: left; }
-.order-customer-field input { width: 100%; min-height: 3rem; padding: .7rem .85rem; border: 1px solid var(--line); border-radius: .7rem; background: var(--surface); color: var(--ink); font: 400 .85rem var(--body); }
+.order-customer-field input { width: 100%; min-height: 3rem; padding: .7rem .85rem; border: 1px solid var(--line); border-radius: .7rem; background: var(--surface); color: var(--ink); font: 400 1rem var(--body); }
 .order-customer-field input::placeholder { color: var(--muted); opacity: .8; }
 .order-customer-field input:focus-visible { outline: 3px solid rgba(169,67,45,.24); border-color: var(--clay); }
 .order-review-actions { width: min(100%, 23rem); display: grid; grid-template-columns: 1fr 1.25fr; gap: .65rem; }
@@ -182,6 +182,7 @@ h1, h2, h3, p { margin-top: 0; }
 
 .click-spark-root { position: relative; isolation: isolate; }
 .click-spark-canvas { position: absolute; z-index: 5; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.menu-experience svg { display: block; flex: 0 0 auto; overflow: visible; }
 .mobile-cart-jump { display: none; }
 
 @media (hover: hover) and (pointer: fine) {
