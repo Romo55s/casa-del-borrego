@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { devices, expect, test } from '@playwright/test';
 
 test.use({ browserName: 'webkit' });
 
@@ -38,4 +38,29 @@ test('Safari preserves the size and layout of menu icons', async ({ page }) => {
 		expect(icon.width).toBeGreaterThan(0);
 		expect(icon.height).toBeGreaterThan(0);
 	}
+});
+
+test('mobile directions links render vector icons instead of font arrows', async ({ browser }) => {
+	const context = await browser.newContext({ ...devices['iPhone 13'] });
+	const page = await context.newPage();
+	await page.goto(siteUrl);
+
+	const mapsLinks = page.locator('a[href="https://maps.app.goo.gl/zsZgfs81S8h9q5bZ8"]');
+	await expect(mapsLinks).toHaveCount(5);
+	const icons = await mapsLinks.locator('.direction-icon').evaluateAll((nodes) => nodes.map((icon) => ({
+		width: icon.getBoundingClientRect().width,
+		height: icon.getBoundingClientRect().height,
+		paths: icon.querySelectorAll('path').length,
+		ariaHidden: icon.getAttribute('aria-hidden'),
+	})));
+	expect(icons).toHaveLength(5);
+	const visibleIcons = icons.filter((icon) => icon.width > 0);
+	expect(visibleIcons).toHaveLength(4);
+	for (const icon of visibleIcons) {
+		expect(icon.width).toBeGreaterThanOrEqual(16);
+		expect(icon.height).toBeGreaterThanOrEqual(16);
+		expect(icon.paths).toBeGreaterThan(0);
+		expect(icon.ariaHidden).toBe('true');
+	}
+	await context.close();
 });
