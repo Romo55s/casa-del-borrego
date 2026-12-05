@@ -1,0 +1,21 @@
+.vertical-cut-reveal__line {
+	padding-block: .12em .16em;
+	margin-block: -.12em -.16em;
+	white-space: pre-wrap;
+}
+
+.vertical-cut-reveal__character {
+	position: relative;
+	white-space: pre-wrap;
+}
+
+.vertical-cut-reveal__letter {
+	display: inline-block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.vertical-cut-reveal__letter {
+		transform: none !important;
+		transition: none !important;
+	}
+}

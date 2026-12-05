@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { ArrowUpRight, Check, Minus, Plus, ShoppingCart, Trash, WhatsappLogo } from '@phosphor-icons/react';
+import ReceiptPrinter, { type ReceiptLine } from './receipt-printer';
 
 type MenuItem = { id: string; name: string; category: string; price: number; image: string };
 
@@ -88,15 +89,29 @@ export default function FullMenuExperience({ whatsappNumber = '' }: Props) {
 	const [category, setCategory] = useState('Todos');
 	const [notice, setNotice] = useState('');
 	const [fallbackDraft, setFallbackDraft] = useState('');
+	const [customerName, setCustomerName] = useState('');
 	const [lastAdded, setLastAdded] = useState('');
 	const [feedbackKey, setFeedbackKey] = useState(0);
+	const [receiptPrinted, setReceiptPrinted] = useState(false);
+	const receiptDialogRef = useRef<HTMLDialogElement>(null);
 	const categories = ['Todos', ...new Set(items.map((item) => item.category))];
 	const visibleItems = category === 'Todos' ? items : items.filter((item) => item.category === category);
 	const cartItems = useMemo(() => items.filter((item) => (cart[item.id] ?? 0) > 0), [cart]);
 	const count = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
 	const total = cartItems.reduce((sum, item) => sum + item.price * cart[item.id], 0);
+	const receiptLines = useMemo<ReceiptLine[]>(() => [
+		{ type: 'title', text: 'CASA DEL BORREGO' },
+		{ type: 'text', text: 'PEDIDO PARA RECOGER', align: 'center', muted: true },
+		{ type: 'divider' },
+		...cartItems.map((item) => ({ type: 'row' as const, label: `${cart[item.id]} × ${item.name}`, value: formatPrice(item.price * cart[item.id]) })),
+		{ type: 'divider' },
+		{ type: 'row', label: 'TOTAL', value: formatPrice(total), bold: true },
+		{ type: 'space' },
+		{ type: 'text', text: whatsappNumber ? 'CONFIRMA EN WHATSAPP' : 'REVISA TU PEDIDO', align: 'center', muted: true },
+	], [cart, cartItems, total, whatsappNumber]);
 
 	function changeQuantity(id: string, next: number) {
+		setReceiptPrinted(false);
 		setCart((current) => {
 			const updated = { ...current };
 			if (next <= 0) delete updated[id];
@@ -117,18 +132,26 @@ export default function FullMenuExperience({ whatsappNumber = '' }: Props) {
 	function orderMessage() {
 		return [
 			'Hola, Casa del Borrego. Quisiera hacer este pedido para recoger en el local:',
+			`Nombre: ${customerName.trim()}`,
 			...cartItems.map((item) => `• ${cart[item.id]} × ${item.name} — ${formatPrice(item.price)} c/u`),
 			`Total: ${formatPrice(total)}`,
 		].join('\n');
 	}
 
-	async function continueOrder() {
+	function reviewOrder() {
 		if (count === 0) return;
+		setFallbackDraft('');
+		receiptDialogRef.current?.showModal();
+	}
+
+	async function confirmOrder() {
+		if (count === 0 || !customerName.trim()) return;
 		const message = orderMessage();
 		const phone = whatsappNumber.replace(/\D/g, '');
 		if (phone) {
 			window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
 			setNotice('Revisa tu pedido en WhatsApp antes de enviarlo.');
+			receiptDialogRef.current?.close();
 			return;
 		}
 		try {
@@ -138,6 +161,7 @@ export default function FullMenuExperience({ whatsappNumber = '' }: Props) {
 			setFallbackDraft(message);
 			setNotice('No se pudo copiar. Selecciona el pedido para copiarlo.');
 		}
+		receiptDialogRef.current?.close();
 	}
 
 	return (
@@ -198,9 +222,9 @@ export default function FullMenuExperience({ whatsappNumber = '' }: Props) {
 						)}
 						<div className="cart-bottom">
 							{count > 0 && <p className="cart-total"><span>Total del pedido</span><strong>{formatPrice(total)}</strong></p>}
-							<button className="order-button" type="button" onClick={continueOrder} disabled={count === 0}>
-								{whatsappNumber ? <WhatsappLogo size={19} weight="fill" /> : <ShoppingCart size={18} weight="bold" />}
-								Pedir para recoger
+							<button className="order-button" type="button" onClick={reviewOrder} disabled={count === 0}>
+								<ShoppingCart size={18} weight="bold" />
+								Revisar pedido
 							</button>
 							<p className="pickup-note">Solo para recoger en el local. No hay servicio a domicilio.</p>
 							{fallbackDraft && <textarea className="order-fallback" aria-label="Pedido para copiar" readOnly rows={5} value={fallbackDraft} onFocus={(event) => event.currentTarget.select()} />}
@@ -210,6 +234,37 @@ export default function FullMenuExperience({ whatsappNumber = '' }: Props) {
 				</div>
 				{count > 0 && <a className="mobile-cart-jump" href="#pedido"><ShoppingCart size={19} weight="bold" /><span>Ver pedido · {count}</span><strong>{formatPrice(total)}</strong><ArrowUpRight size={17} weight="bold" /></a>}
 			</div>
+			<dialog className="order-review-dialog" ref={receiptDialogRef} aria-labelledby="order-review-title" aria-describedby="order-review-description">
+				<div className="order-review-content">
+					<div className="order-review-heading">
+						<p className="eyebrow">Antes de enviar</p>
+						<h2 id="order-review-title">Revisa tu pedido</h2>
+						<p id="order-review-description">El ticket resume tu selección. Al confirmar, abriremos WhatsApp con el mensaje listo para revisar y enviar.</p>
+					</div>
+					<div className="order-review-printer">
+						<ReceiptPrinter key={JSON.stringify(receiptLines)} lines={receiptLines} autoplay={false} intro={false} tearable={false} width={260} speed={1.8} theme="light" paperColor="#fffdf8" inkColor="#29231e" printerColor="#29231e" onPrinted={() => setReceiptPrinted(true)} />
+					</div>
+					<label className="order-customer-field">
+						<span>Tu nombre</span>
+						<input
+							name="customer-name"
+							autoComplete="name"
+							maxLength={80}
+							placeholder="¿A nombre de quién?"
+							required
+							value={customerName}
+							onChange={(event) => setCustomerName(event.target.value)}
+						/>
+					</label>
+					<div className="order-review-actions">
+						<form method="dialog"><button className="review-secondary-button" type="submit">Seguir editando</button></form>
+						<button className="order-button review-confirm-button" type="button" onClick={confirmOrder} disabled={!receiptPrinted || !customerName.trim()}>
+							{receiptPrinted && whatsappNumber ? <WhatsappLogo size={19} weight="fill" /> : <ShoppingCart size={18} weight="bold" />}
+							{!receiptPrinted ? 'Imprimiendo ticket…' : customerName.trim() ? 'Confirmar pedido' : 'Escribe tu nombre'}
+						</button>
+					</div>
+				</div>
+			</dialog>
 		</ClickSpark>
 	);
 }

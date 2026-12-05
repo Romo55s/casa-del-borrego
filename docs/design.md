@@ -36,7 +36,7 @@ This website is for a restaurant in Corral de Barrancos and uses verified public
 3. **Hero:** immersive, full-bleed food photograph with a warm dark gradient, the product-led headline "Birria. Consomé. Desayuno.", a direct menu action, directions, and the Google rating badge. Keep the mobile crop focused on the food and the copy legible over the image.
 4. **Food note:** slow, seamless React Bits Logo Loop-inspired marquee of public menu flavors; pause on hover or focus and stay static for reduced-motion preferences.
 5. **Menu:** filterable cards from the saved 18-item menu capture, using the captured product names, prices, and product photos. Confirm price freshness and availability before live use.
-6. **Order draft:** React island for adding/removing quantities, totaling captured prices, and copying an order inquiry. WhatsApp remains unconfigured until a real number is verified.
+6. **Order draft:** React island for adding/removing quantities and reviewing a thermal receipt. Require a non-empty customer name before confirmation; the WhatsApp draft includes the name, items, and total for the customer to review and send.
 7. **Visit:** current public hours, address, Google Maps directions, and a short locality cue.
 8. **Footer:** business name, location, and public listing link.
 
@@ -59,5 +59,5 @@ This website is for a restaurant in Corral de Barrancos and uses verified public
 
 ## Motion and interaction
 
-- Keep motion limited to short transitions on controls. Do not add a scroll-driven food animation.
-- The cart is the only hydrated React island. The rest of the site renders as static Astro HTML. Astro uses Vite for its build and development tooling; there is no second standalone Vite app.
+- Keep motion limited to short transitions on controls, a clay underline on primary navigation hover, and one-time, low-distance reveals for menu cards and visit details as they enter view. Use Fancy Components Vertical Cut Reveal on the hero and menu headings, with short line-by-line reveals. Never animate paragraphs.
+- The interactive cart and menu-heading animation are the only hydrated React islands; the rest renders as static Astro HTML. Tailwind 4 runs through Astro's Vite plugin, with the existing design tokens preserved in the custom stylesheet.
