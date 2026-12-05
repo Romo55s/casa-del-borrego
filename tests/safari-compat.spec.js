@@ -65,7 +65,7 @@ test('mobile directions links render vector icons instead of font arrows', async
 	await context.close();
 });
 
-test('mobile hero title keeps the y in Desayuno clearly shaped', async ({ browser }) => {
+test('mobile hero reserves six rem for the Desayuno descender', async ({ browser }) => {
 	const context = await browser.newContext({ ...devices['iPhone 13'] });
 	const page = await context.newPage();
 	await page.goto(siteUrl);
@@ -77,7 +77,9 @@ test('mobile hero title keeps the y in Desayuno clearly shaped', async ({ browse
 	expect(metrics.lineHeight / metrics.fontSize).toBeGreaterThanOrEqual(0.98);
 	const desayuno = page.locator('#hero-title .hero-title-cut__line:nth-child(4)');
 	await expect(desayuno).toHaveText('Desayuno.');
-	await expect(desayuno).toHaveCSS('font-style', 'normal');
+	const minHeight = await desayuno.evaluate((line) => Number.parseFloat(getComputedStyle(line).minHeight));
+	expect(minHeight).toBeGreaterThanOrEqual(96);
+	await expect(desayuno).toHaveCSS('font-style', 'italic');
 	await context.close();
 });
 
